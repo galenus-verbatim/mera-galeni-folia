@@ -34,10 +34,9 @@ import time
 from pathlib import Path
 
 import stanza
+from kodon_py.tei_parser import TEIParser
 from lxml import etree
 from tqdm import tqdm
-
-from kodon_py.tei_parser import TEIParser
 
 from mera_galeni_folia.build_search_index import CHUNKS_DIR, SUPPORTED_LANGS, is_word
 
@@ -67,9 +66,13 @@ def _load_primary_text(chunk_path: Path) -> tuple[str, str] | None:
     return chunk_root.get("cts_urn", ""), parser.primary_text
 
 
-def tokenize_chunk(chunk_urn: str, primary_text: str, nlp: stanza.Pipeline) -> list[dict]:
+def tokenize_chunk(
+    chunk_urn: str, primary_text: str, nlp: stanza.Pipeline
+) -> list[dict]:
     """Tokenize primary_text into a list of inject_tokens-ready token dicts."""
-    all_tokens = [t for sentence in nlp(primary_text).sentences for t in sentence.tokens]
+    all_tokens = [
+        t for sentence in nlp(primary_text).sentences for t in sentence.tokens
+    ]
 
     occurrences: dict[str, int] = {}
     tokens: list[dict] = []
@@ -81,7 +84,9 @@ def tokenize_chunk(chunk_urn: str, primary_text: str, nlp: stanza.Pipeline) -> l
 
         end_char = token.end_char
         next_start = (
-            all_tokens[i + 1].start_char if i + 1 < len(all_tokens) else len(primary_text)
+            all_tokens[i + 1].start_char
+            if i + 1 < len(all_tokens)
+            else len(primary_text)
         )
         whitespace = end_char < next_start and primary_text[end_char].isspace()
 

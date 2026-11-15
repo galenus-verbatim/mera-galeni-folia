@@ -1,18 +1,15 @@
 import json
 import os
-
 from pathlib import Path
 from typing import Any
 
 import markdown
-
 from flask import abort, render_template, url_for
-from lxml import etree
-
 from kodon_py.config import default_config
 from kodon_py.server import create_app, load_toc_from_urn
 from kodon_py.tei_parser import TEIParser, inject_tokens
 from kodon_py.urn_utils import parse_urn
+from lxml import etree
 
 from mera_galeni_folia.build import (
     _format_critical_edition,

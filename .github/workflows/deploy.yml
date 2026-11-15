@@ -41,12 +41,19 @@ jobs:
           repository: "galenus-verbatim/galenus_cts"
           path: "./galenus_cts"
 
+      # Re-chunk whenever the TEI, the chunker (kodon-py, pinned in uv.lock),
+      # or our pre-ingest normalization changes. outputs.commit is the
+      # galenus_cts SHA; outputs.ref is only the branch name.
       - name: Cache parsed TEI
         id: cache-tei
         uses: actions/cache@v5
         with:
           path: tei_chunks
-          key: ${{ steps.checkout-galenus-cts.outputs.ref }}
+          key: tei-chunks-${{ steps.checkout-galenus-cts.outputs.commit }}-${{ hashFiles('uv.lock', 'src/mera_galeni_folia/normalize_tei.py') }}
+
+      - name: Normalize TEI page breaks
+        if: steps.cache-tei.outputs.cache-hit != 'true'
+        run: uv run galenus-normalize ./galenus_cts/data
 
       - name: Parse TEI data
         if: steps.cache-tei.outputs.cache-hit != 'true'
@@ -68,7 +75,7 @@ jobs:
           path: |
             src/mera_galeni_folia/static/search-index.sqlite
             src/mera_galeni_folia/static/search-index.sqlite.gz
-          key: search-index-${{ steps.checkout-galenus-cts.outputs.ref }}-${{ hashFiles('src/mera_galeni_folia/build_search_index.py') }}
+          key: search-index-${{ steps.checkout-galenus-cts.outputs.commit }}-${{ hashFiles('uv.lock', 'src/mera_galeni_folia/normalize_tei.py', 'src/mera_galeni_folia/build_search_index.py') }}
 
       - name: Build search index
         if: steps.cache-search-index.outputs.cache-hit != 'true'
