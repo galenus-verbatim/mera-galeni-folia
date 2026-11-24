@@ -27,6 +27,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 FRAGMENT_DIR = (ROOT_DIR / "tei_chunks").absolute()
 
 CTS_INDEX = APP_DIR / "static" / "json" / "cts_index.json"
+CREDITS_MARKDOWN = APP_DIR / "static" / "markdown" / "credits.md"
 FAQ_MARKDOWN = APP_DIR / "static" / "markdown" / "faq.md"
 UPDATES_MARKDOWN = APP_DIR / "static" / "markdown" / "actualites.md"
 
@@ -397,8 +398,11 @@ def setup():
 
     @app.route("/credits/")
     def credits():
+        with open(CREDITS_MARKDOWN) as f:
+            markdown_content = markdown.markdown(f.read())
+
         return (
-            render_template("credits.html.jinja"),
+            render_template("credits.html.jinja", markdown_content=markdown_content),
             200,
             {"Content-Type": "text/html; charset=utf-8"},
         )

@@ -1,5 +1,536 @@
 [
   {
+    "key": "PMCW3EIQ",
+    "version": 21508,
+    "library": {
+      "type": "group",
+      "id": 4571007,
+      "name": "Galenus-verbatim",
+      "links": {
+        "alternate": {
+          "href": "https://www.zotero.org/groups/galenus-verbatim",
+          "type": "text/html"
+        }
+      }
+    },
+    "links": {
+      "self": {
+        "href": "https://api.zotero.org/groups/4571007/items/PMCW3EIQ",
+        "type": "application/json"
+      },
+      "alternate": {
+        "href": "https://www.zotero.org/groups/galenus-verbatim/items/PMCW3EIQ",
+        "type": "text/html"
+      }
+    },
+    "meta": {
+      "createdByUser": {
+        "id": 8989645,
+        "username": "glorieux-f",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/glorieux-f",
+            "type": "text/html"
+          }
+        }
+      },
+      "lastModifiedByUser": {
+        "id": 8975849,
+        "username": "etymologika",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/etymologika",
+            "type": "text/html"
+          }
+        }
+      },
+      "creatorSummary": "Pseudo-Galenus",
+      "numChildren": 1
+    },
+    "data": {
+      "key": "PMCW3EIQ",
+      "version": 21508,
+      "itemType": "book",
+      "title": "De urinis compendium",
+      "creators": [
+        {
+          "creatorType": "author",
+          "name": "Pseudo-Galenus"
+        }
+      ],
+      "abstractNote": "",
+      "series": "",
+      "seriesNumber": "",
+      "volume": "",
+      "numberOfVolumes": "",
+      "edition": "",
+      "date": "",
+      "publisher": "",
+      "place": "",
+      "originalDate": "",
+      "originalPublisher": "",
+      "originalPlace": "",
+      "format": "",
+      "numPages": "",
+      "ISBN": "",
+      "DOI": "",
+      "citationKey": "Pseudo-Galenuse",
+      "url": "https://galenus-verbatim.huma-num.fr/#urn:cts:greekLit:tlg0530.tlg034",
+      "accessDate": "",
+      "ISSN": "",
+      "archive": "",
+      "archiveLocation": "",
+      "shortTitle": "De urin. comp.",
+      "language": "",
+      "libraryCatalog": "",
+      "callNumber": "128",
+      "rights": "",
+      "extra": "Original Title: Περὶ οὔρων ἐν συντόμῳ\nFrench Title:\nEnglish Title: Summary of Urines\nEnglish Short Title: Ur. Comp.\nCTS URN: urn:cts:greekLit:tlg0530.tlg034",
+      "tags": [
+        {
+          "tag": "*pas de lien GalLat"
+        },
+        {
+          "tag": "_nosol"
+        },
+        {
+          "tag": "_opus"
+        }
+      ],
+      "collections": [
+        "EEF8L3QT"
+      ],
+      "relations": {},
+      "dateAdded": "2023-05-20T15:49:19Z",
+      "dateModified": "2026-11-21T23:04:35Z"
+    }
+  },
+  {
+    "key": "USKLGSHJ",
+    "version": 21507,
+    "library": {
+      "type": "group",
+      "id": 4571007,
+      "name": "Galenus-verbatim",
+      "links": {
+        "alternate": {
+          "href": "https://www.zotero.org/groups/galenus-verbatim",
+          "type": "text/html"
+        }
+      }
+    },
+    "links": {
+      "self": {
+        "href": "https://api.zotero.org/groups/4571007/items/USKLGSHJ",
+        "type": "application/json"
+      },
+      "alternate": {
+        "href": "https://www.zotero.org/groups/galenus-verbatim/items/USKLGSHJ",
+        "type": "text/html"
+      }
+    },
+    "meta": {
+      "createdByUser": {
+        "id": 8989645,
+        "username": "glorieux-f",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/glorieux-f",
+            "type": "text/html"
+          }
+        }
+      },
+      "lastModifiedByUser": {
+        "id": 8975849,
+        "username": "etymologika",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/etymologika",
+            "type": "text/html"
+          }
+        }
+      },
+      "creatorSummary": "Pseudo-Galenus",
+      "numChildren": 2
+    },
+    "data": {
+      "key": "USKLGSHJ",
+      "version": 21507,
+      "itemType": "book",
+      "title": "Prognostica de decubitu ex mathematica scientia",
+      "creators": [
+        {
+          "creatorType": "author",
+          "name": "Pseudo-Galenus"
+        }
+      ],
+      "abstractNote": "",
+      "series": "",
+      "seriesNumber": "",
+      "volume": "",
+      "numberOfVolumes": "24",
+      "edition": "",
+      "date": "",
+      "publisher": "",
+      "place": "",
+      "originalDate": "",
+      "originalPublisher": "",
+      "originalPlace": "",
+      "format": "",
+      "numPages": "",
+      "ISBN": "",
+      "DOI": "",
+      "citationKey": "Pseudo-Galenusa",
+      "url": "https://galenus-verbatim.huma-num.fr/#urn:cts:greekLit:tlg0530.tlg024",
+      "accessDate": "",
+      "ISSN": "",
+      "archive": "",
+      "archiveLocation": "",
+      "shortTitle": "Progn. de decub.",
+      "language": "",
+      "libraryCatalog": "",
+      "callNumber": "126",
+      "rights": "",
+      "extra": "Original Title: Περὶ κατακλίσεως προγνωστικὰ ἐκ τῆς μαθηματικῆς ἐπιστήμης\nFrench Title:\nEnglish Title: Prognosis Based on the Hour when a Patient goes to Bed based on the Science of Astrology\nEnglish Short Title: Prog. Dec.\nCTS URN: urn:cts:greekLit:tlg0530.tlg024",
+      "tags": [
+        {
+          "tag": "_nosol"
+        },
+        {
+          "tag": "_opus"
+        }
+      ],
+      "collections": [
+        "EEF8L3QT"
+      ],
+      "relations": {},
+      "dateAdded": "2023-05-20T15:49:19Z",
+      "dateModified": "2026-11-21T23:04:22Z"
+    }
+  },
+  {
+    "key": "5K9QZMVD",
+    "version": 21506,
+    "library": {
+      "type": "group",
+      "id": 4571007,
+      "name": "Galenus-verbatim",
+      "links": {
+        "alternate": {
+          "href": "https://www.zotero.org/groups/galenus-verbatim",
+          "type": "text/html"
+        }
+      }
+    },
+    "links": {
+      "self": {
+        "href": "https://api.zotero.org/groups/4571007/items/5K9QZMVD",
+        "type": "application/json"
+      },
+      "alternate": {
+        "href": "https://www.zotero.org/groups/galenus-verbatim/items/5K9QZMVD",
+        "type": "text/html"
+      }
+    },
+    "meta": {
+      "createdByUser": {
+        "id": 8989645,
+        "username": "glorieux-f",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/glorieux-f",
+            "type": "text/html"
+          }
+        }
+      },
+      "lastModifiedByUser": {
+        "id": 8975849,
+        "username": "etymologika",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/etymologika",
+            "type": "text/html"
+          }
+        }
+      },
+      "creatorSummary": "Pseudo-Galenus",
+      "numChildren": 2
+    },
+    "data": {
+      "key": "5K9QZMVD",
+      "version": 21506,
+      "itemType": "book",
+      "title": "Praesagitio omnino vera expertaque",
+      "creators": [
+        {
+          "creatorType": "author",
+          "name": "Pseudo-Galenus"
+        }
+      ],
+      "abstractNote": "",
+      "series": "",
+      "seriesNumber": "",
+      "volume": "",
+      "numberOfVolumes": "4",
+      "edition": "",
+      "date": "",
+      "publisher": "",
+      "place": "",
+      "originalDate": "",
+      "originalPublisher": "",
+      "originalPlace": "",
+      "format": "",
+      "numPages": "",
+      "ISBN": "",
+      "DOI": "",
+      "citationKey": "Pseudo-Galenus",
+      "url": "https://galenus-verbatim.huma-num.fr/#urn:cts:greekLit:tlg0530.tlg023",
+      "accessDate": "",
+      "ISSN": "",
+      "archive": "",
+      "archiveLocation": "",
+      "shortTitle": "Praesag. omn. ver. exp.",
+      "language": "",
+      "libraryCatalog": "",
+      "callNumber": "124",
+      "rights": "",
+      "extra": "Original Title: Πρόγνωσις πεπειραμένη καὶ παναληθής\nFrench Title:\nEnglish Title: True and Expert Prognosis\nEnglish Short Title: Praes. Ver. Exp.\nCTS URN:",
+      "tags": [
+        {
+          "tag": "_nosol"
+        },
+        {
+          "tag": "_opus"
+        }
+      ],
+      "collections": [
+        "EEF8L3QT"
+      ],
+      "relations": {},
+      "dateAdded": "2023-05-20T15:49:19Z",
+      "dateModified": "2026-11-21T23:04:11Z"
+    }
+  },
+  {
+    "key": "6VMY47GX",
+    "version": 21505,
+    "library": {
+      "type": "group",
+      "id": 4571007,
+      "name": "Galenus-verbatim",
+      "links": {
+        "alternate": {
+          "href": "https://www.zotero.org/groups/galenus-verbatim",
+          "type": "text/html"
+        }
+      }
+    },
+    "links": {
+      "self": {
+        "href": "https://api.zotero.org/groups/4571007/items/6VMY47GX",
+        "type": "application/json"
+      },
+      "alternate": {
+        "href": "https://www.zotero.org/groups/galenus-verbatim/items/6VMY47GX",
+        "type": "text/html"
+      }
+    },
+    "meta": {
+      "createdByUser": {
+        "id": 8989645,
+        "username": "glorieux-f",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/glorieux-f",
+            "type": "text/html"
+          }
+        }
+      },
+      "lastModifiedByUser": {
+        "id": 8975849,
+        "username": "etymologika",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/etymologika",
+            "type": "text/html"
+          }
+        }
+      },
+      "creatorSummary": "Pseudo-Galenus",
+      "numChildren": 2
+    },
+    "data": {
+      "key": "6VMY47GX",
+      "version": 21505,
+      "itemType": "book",
+      "title": "De urinis",
+      "creators": [
+        {
+          "creatorType": "author",
+          "name": "Pseudo-Galenus"
+        }
+      ],
+      "abstractNote": "",
+      "series": "",
+      "seriesNumber": "",
+      "volume": "",
+      "numberOfVolumes": "48",
+      "edition": "",
+      "date": "",
+      "publisher": "",
+      "place": "",
+      "originalDate": "",
+      "originalPublisher": "",
+      "originalPlace": "",
+      "format": "",
+      "numPages": "",
+      "ISBN": "",
+      "DOI": "",
+      "citationKey": "Pseudo-Galenusc",
+      "url": "https://galenus-verbatim.huma-num.fr/#urn:cts:greekLit:tlg0530.tlg033",
+      "accessDate": "",
+      "ISSN": "",
+      "archive": "",
+      "archiveLocation": "",
+      "shortTitle": "De urin.",
+      "language": "",
+      "libraryCatalog": "",
+      "callNumber": "127",
+      "rights": "",
+      "extra": "Original Title: Περὶ οὔρων\nFrench Title:\nEnglish Title: Urines\nEnglish Short Title: Ur.\nCTS URN: urn:cts:greekLit:tlg0530.tlg033",
+      "tags": [
+        {
+          "tag": "_nosol"
+        },
+        {
+          "tag": "_opus"
+        }
+      ],
+      "collections": [
+        "EEF8L3QT"
+      ],
+      "relations": {},
+      "dateAdded": "2023-05-20T15:49:19Z",
+      "dateModified": "2026-11-21T23:03:49Z"
+    }
+  },
+  {
+    "key": "DQ5HFXHU",
+    "version": 21504,
+    "library": {
+      "type": "group",
+      "id": 4571007,
+      "name": "Galenus-verbatim",
+      "links": {
+        "alternate": {
+          "href": "https://www.zotero.org/groups/galenus-verbatim",
+          "type": "text/html"
+        }
+      }
+    },
+    "links": {
+      "self": {
+        "href": "https://api.zotero.org/groups/4571007/items/DQ5HFXHU",
+        "type": "application/json"
+      },
+      "alternate": {
+        "href": "https://www.zotero.org/groups/galenus-verbatim/items/DQ5HFXHU",
+        "type": "text/html"
+      }
+    },
+    "meta": {
+      "createdByUser": {
+        "id": 8989645,
+        "username": "glorieux-f",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/glorieux-f",
+            "type": "text/html"
+          }
+        }
+      },
+      "lastModifiedByUser": {
+        "id": 8975849,
+        "username": "etymologika",
+        "name": "",
+        "links": {
+          "alternate": {
+            "href": "https://www.zotero.org/etymologika",
+            "type": "text/html"
+          }
+        }
+      },
+      "creatorSummary": "Galenus",
+      "numChildren": 3
+    },
+    "data": {
+      "key": "DQ5HFXHU",
+      "version": 21504,
+      "itemType": "book",
+      "title": "*Quomodo morbum simulantes sint deprehendendi*",
+      "creators": [
+        {
+          "creatorType": "author",
+          "name": "Galenus"
+        }
+      ],
+      "abstractNote": "",
+      "series": "",
+      "seriesNumber": "",
+      "volume": "",
+      "numberOfVolumes": "1",
+      "edition": "",
+      "date": "0200-00-00 ca 200",
+      "publisher": "",
+      "place": "",
+      "originalDate": "",
+      "originalPublisher": "",
+      "originalPlace": "",
+      "format": "",
+      "numPages": "",
+      "ISBN": "",
+      "DOI": "",
+      "citationKey": "Galenus200e",
+      "url": "https://galenus-verbatim.huma-num.fr/#urn:cts:greekLit:tlg0057.tlg0115",
+      "accessDate": "",
+      "ISSN": "",
+      "archive": "",
+      "archiveLocation": "",
+      "shortTitle": "Quomodo morbum simul. sint deprehend.",
+      "language": "",
+      "libraryCatalog": "",
+      "callNumber": "113",
+      "rights": "",
+      "extra": "CTS URN: urn:cts:greekLit:tlg0057.tlg0115",
+      "tags": [
+        {
+          "tag": "_hipp"
+        },
+        {
+          "tag": "_nosol"
+        },
+        {
+          "tag": "_opus"
+        }
+      ],
+      "collections": [
+        "EEF8L3QT"
+      ],
+      "relations": {},
+      "dateAdded": "2023-05-20T15:49:20Z",
+      "dateModified": "2026-11-21T23:02:38Z"
+    }
+  },
+  {
     "key": "EZT9SRS4",
     "version": 21503,
     "library": {
@@ -34269,324 +34800,6 @@
     }
   },
   {
-    "key": "PMCW3EIQ",
-    "version": 20369,
-    "library": {
-      "type": "group",
-      "id": 4571007,
-      "name": "Galenus-verbatim",
-      "links": {
-        "alternate": {
-          "href": "https://www.zotero.org/groups/galenus-verbatim",
-          "type": "text/html"
-        }
-      }
-    },
-    "links": {
-      "self": {
-        "href": "https://api.zotero.org/groups/4571007/items/PMCW3EIQ",
-        "type": "application/json"
-      },
-      "alternate": {
-        "href": "https://www.zotero.org/groups/galenus-verbatim/items/PMCW3EIQ",
-        "type": "text/html"
-      }
-    },
-    "meta": {
-      "createdByUser": {
-        "id": 8989645,
-        "username": "glorieux-f",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/glorieux-f",
-            "type": "text/html"
-          }
-        }
-      },
-      "lastModifiedByUser": {
-        "id": 1043566,
-        "username": "Pletcher",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/pletcher",
-            "type": "text/html"
-          }
-        }
-      },
-      "creatorSummary": "Pseudo-Galenus",
-      "numChildren": 1
-    },
-    "data": {
-      "key": "PMCW3EIQ",
-      "version": 20369,
-      "itemType": "book",
-      "title": "De urinis compendium",
-      "creators": [
-        {
-          "creatorType": "author",
-          "name": "Pseudo-Galenus"
-        }
-      ],
-      "abstractNote": "",
-      "series": "",
-      "seriesNumber": "",
-      "volume": "",
-      "numberOfVolumes": "",
-      "edition": "",
-      "date": "",
-      "publisher": "",
-      "place": "",
-      "originalDate": "",
-      "originalPublisher": "",
-      "originalPlace": "",
-      "format": "",
-      "numPages": "",
-      "ISBN": "",
-      "DOI": "",
-      "citationKey": "Pseudo-Galenuse",
-      "url": "https://galenus-verbatim.-humanum.fr/#urn:cts:greekLit:tlg0530.tlg034",
-      "accessDate": "",
-      "ISSN": "",
-      "archive": "",
-      "archiveLocation": "",
-      "shortTitle": "De urin. comp.",
-      "language": "",
-      "libraryCatalog": "",
-      "callNumber": "128",
-      "rights": "",
-      "extra": "Original Title: Περὶ οὔρων ἐν συντόμῳ\nFrench Title:\nEnglish Title: Summary of Urines\nEnglish Short Title: Ur. Comp.\nCTS URN: urn:cts:greekLit:tlg0530.tlg034",
-      "tags": [
-        {
-          "tag": "*pas de lien GalLat"
-        },
-        {
-          "tag": "_nosol"
-        },
-        {
-          "tag": "_opus"
-        }
-      ],
-      "collections": [
-        "EEF8L3QT"
-      ],
-      "relations": {},
-      "dateAdded": "2023-05-20T15:49:19Z",
-      "dateModified": "2025-01-26T16:54:08Z"
-    }
-  },
-  {
-    "key": "6VMY47GX",
-    "version": 20370,
-    "library": {
-      "type": "group",
-      "id": 4571007,
-      "name": "Galenus-verbatim",
-      "links": {
-        "alternate": {
-          "href": "https://www.zotero.org/groups/galenus-verbatim",
-          "type": "text/html"
-        }
-      }
-    },
-    "links": {
-      "self": {
-        "href": "https://api.zotero.org/groups/4571007/items/6VMY47GX",
-        "type": "application/json"
-      },
-      "alternate": {
-        "href": "https://www.zotero.org/groups/galenus-verbatim/items/6VMY47GX",
-        "type": "text/html"
-      }
-    },
-    "meta": {
-      "createdByUser": {
-        "id": 8989645,
-        "username": "glorieux-f",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/glorieux-f",
-            "type": "text/html"
-          }
-        }
-      },
-      "lastModifiedByUser": {
-        "id": 1043566,
-        "username": "Pletcher",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/pletcher",
-            "type": "text/html"
-          }
-        }
-      },
-      "creatorSummary": "Pseudo-Galenus",
-      "numChildren": 2
-    },
-    "data": {
-      "key": "6VMY47GX",
-      "version": 20370,
-      "itemType": "book",
-      "title": "De urinis",
-      "creators": [
-        {
-          "creatorType": "author",
-          "name": "Pseudo-Galenus"
-        }
-      ],
-      "abstractNote": "",
-      "series": "",
-      "seriesNumber": "",
-      "volume": "",
-      "numberOfVolumes": "48",
-      "edition": "",
-      "date": "",
-      "publisher": "",
-      "place": "",
-      "originalDate": "",
-      "originalPublisher": "",
-      "originalPlace": "",
-      "format": "",
-      "numPages": "",
-      "ISBN": "",
-      "DOI": "",
-      "citationKey": "Pseudo-Galenusc",
-      "url": "https://galenus-verbatim.-humanum.fr/#urn:cts:greekLit:tlg0530.tlg033",
-      "accessDate": "",
-      "ISSN": "",
-      "archive": "",
-      "archiveLocation": "",
-      "shortTitle": "De urin.",
-      "language": "",
-      "libraryCatalog": "",
-      "callNumber": "127",
-      "rights": "",
-      "extra": "Original Title: Περὶ οὔρων\nFrench Title:\nEnglish Title: Urines\nEnglish Short Title: Ur.\nCTS URN: urn:cts:greekLit:tlg0530.tlg033",
-      "tags": [
-        {
-          "tag": "_nosol"
-        },
-        {
-          "tag": "_opus"
-        }
-      ],
-      "collections": [
-        "EEF8L3QT"
-      ],
-      "relations": {},
-      "dateAdded": "2023-05-20T15:49:19Z",
-      "dateModified": "2025-01-26T16:54:05Z"
-    }
-  },
-  {
-    "key": "USKLGSHJ",
-    "version": 20370,
-    "library": {
-      "type": "group",
-      "id": 4571007,
-      "name": "Galenus-verbatim",
-      "links": {
-        "alternate": {
-          "href": "https://www.zotero.org/groups/galenus-verbatim",
-          "type": "text/html"
-        }
-      }
-    },
-    "links": {
-      "self": {
-        "href": "https://api.zotero.org/groups/4571007/items/USKLGSHJ",
-        "type": "application/json"
-      },
-      "alternate": {
-        "href": "https://www.zotero.org/groups/galenus-verbatim/items/USKLGSHJ",
-        "type": "text/html"
-      }
-    },
-    "meta": {
-      "createdByUser": {
-        "id": 8989645,
-        "username": "glorieux-f",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/glorieux-f",
-            "type": "text/html"
-          }
-        }
-      },
-      "lastModifiedByUser": {
-        "id": 1043566,
-        "username": "Pletcher",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/pletcher",
-            "type": "text/html"
-          }
-        }
-      },
-      "creatorSummary": "Pseudo-Galenus",
-      "numChildren": 2
-    },
-    "data": {
-      "key": "USKLGSHJ",
-      "version": 20370,
-      "itemType": "book",
-      "title": "Prognostica de decubitu ex mathematica scientia",
-      "creators": [
-        {
-          "creatorType": "author",
-          "name": "Pseudo-Galenus"
-        }
-      ],
-      "abstractNote": "",
-      "series": "",
-      "seriesNumber": "",
-      "volume": "",
-      "numberOfVolumes": "24",
-      "edition": "",
-      "date": "",
-      "publisher": "",
-      "place": "",
-      "originalDate": "",
-      "originalPublisher": "",
-      "originalPlace": "",
-      "format": "",
-      "numPages": "",
-      "ISBN": "",
-      "DOI": "",
-      "citationKey": "Pseudo-Galenusa",
-      "url": "https://galenus-verbatim.-humanum.fr/#urn:cts:greekLit:tlg0530.tlg024",
-      "accessDate": "",
-      "ISSN": "",
-      "archive": "",
-      "archiveLocation": "",
-      "shortTitle": "Progn. de decub.",
-      "language": "",
-      "libraryCatalog": "",
-      "callNumber": "126",
-      "rights": "",
-      "extra": "Original Title: Περὶ κατακλίσεως προγνωστικὰ ἐκ τῆς μαθηματικῆς ἐπιστήμης\nFrench Title:\nEnglish Title: Prognosis Based on the Hour when a Patient goes to Bed based on the Science of Astrology\nEnglish Short Title: Prog. Dec.\nCTS URN: urn:cts:greekLit:tlg0530.tlg024",
-      "tags": [
-        {
-          "tag": "_nosol"
-        },
-        {
-          "tag": "_opus"
-        }
-      ],
-      "collections": [
-        "EEF8L3QT"
-      ],
-      "relations": {},
-      "dateAdded": "2023-05-20T15:49:19Z",
-      "dateModified": "2025-01-26T16:54:01Z"
-    }
-  },
-  {
     "key": "99XHIH47",
     "version": 20370,
     "library": {
@@ -34692,111 +34905,6 @@
       "relations": {},
       "dateAdded": "2023-05-20T15:49:20Z",
       "dateModified": "2025-01-26T16:53:59Z"
-    }
-  },
-  {
-    "key": "5K9QZMVD",
-    "version": 20370,
-    "library": {
-      "type": "group",
-      "id": 4571007,
-      "name": "Galenus-verbatim",
-      "links": {
-        "alternate": {
-          "href": "https://www.zotero.org/groups/galenus-verbatim",
-          "type": "text/html"
-        }
-      }
-    },
-    "links": {
-      "self": {
-        "href": "https://api.zotero.org/groups/4571007/items/5K9QZMVD",
-        "type": "application/json"
-      },
-      "alternate": {
-        "href": "https://www.zotero.org/groups/galenus-verbatim/items/5K9QZMVD",
-        "type": "text/html"
-      }
-    },
-    "meta": {
-      "createdByUser": {
-        "id": 8989645,
-        "username": "glorieux-f",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/glorieux-f",
-            "type": "text/html"
-          }
-        }
-      },
-      "lastModifiedByUser": {
-        "id": 1043566,
-        "username": "Pletcher",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/pletcher",
-            "type": "text/html"
-          }
-        }
-      },
-      "creatorSummary": "Pseudo-Galenus",
-      "numChildren": 2
-    },
-    "data": {
-      "key": "5K9QZMVD",
-      "version": 20370,
-      "itemType": "book",
-      "title": "Praesagitio omnino vera expertaque",
-      "creators": [
-        {
-          "creatorType": "author",
-          "name": "Pseudo-Galenus"
-        }
-      ],
-      "abstractNote": "",
-      "series": "",
-      "seriesNumber": "",
-      "volume": "",
-      "numberOfVolumes": "4",
-      "edition": "",
-      "date": "",
-      "publisher": "",
-      "place": "",
-      "originalDate": "",
-      "originalPublisher": "",
-      "originalPlace": "",
-      "format": "",
-      "numPages": "",
-      "ISBN": "",
-      "DOI": "",
-      "citationKey": "Pseudo-Galenus",
-      "url": "https://galenus-verbatim.-humanum.fr/#urn:cts:greekLit:tlg0530.tlg023",
-      "accessDate": "",
-      "ISSN": "",
-      "archive": "",
-      "archiveLocation": "",
-      "shortTitle": "Praesag. omn. ver. exp.",
-      "language": "",
-      "libraryCatalog": "",
-      "callNumber": "124",
-      "rights": "",
-      "extra": "Original Title: Πρόγνωσις πεπειραμένη καὶ παναληθής\nFrench Title:\nEnglish Title: True and Expert Prognosis\nEnglish Short Title: Praes. Ver. Exp.\nCTS URN:",
-      "tags": [
-        {
-          "tag": "_nosol"
-        },
-        {
-          "tag": "_opus"
-        }
-      ],
-      "collections": [
-        "EEF8L3QT"
-      ],
-      "relations": {},
-      "dateAdded": "2023-05-20T15:49:19Z",
-      "dateModified": "2025-01-26T16:53:56Z"
     }
   },
   {
@@ -35538,114 +35646,6 @@
       "relations": {},
       "dateAdded": "2023-05-20T15:49:20Z",
       "dateModified": "2025-01-26T16:53:33Z"
-    }
-  },
-  {
-    "key": "DQ5HFXHU",
-    "version": 20371,
-    "library": {
-      "type": "group",
-      "id": 4571007,
-      "name": "Galenus-verbatim",
-      "links": {
-        "alternate": {
-          "href": "https://www.zotero.org/groups/galenus-verbatim",
-          "type": "text/html"
-        }
-      }
-    },
-    "links": {
-      "self": {
-        "href": "https://api.zotero.org/groups/4571007/items/DQ5HFXHU",
-        "type": "application/json"
-      },
-      "alternate": {
-        "href": "https://www.zotero.org/groups/galenus-verbatim/items/DQ5HFXHU",
-        "type": "text/html"
-      }
-    },
-    "meta": {
-      "createdByUser": {
-        "id": 8989645,
-        "username": "glorieux-f",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/glorieux-f",
-            "type": "text/html"
-          }
-        }
-      },
-      "lastModifiedByUser": {
-        "id": 1043566,
-        "username": "Pletcher",
-        "name": "",
-        "links": {
-          "alternate": {
-            "href": "https://www.zotero.org/pletcher",
-            "type": "text/html"
-          }
-        }
-      },
-      "creatorSummary": "Galenus",
-      "numChildren": 3
-    },
-    "data": {
-      "key": "DQ5HFXHU",
-      "version": 20371,
-      "itemType": "book",
-      "title": "*Quomodo morbum simulantes sint deprehendendi*",
-      "creators": [
-        {
-          "creatorType": "author",
-          "name": "Galenus"
-        }
-      ],
-      "abstractNote": "",
-      "series": "",
-      "seriesNumber": "",
-      "volume": "",
-      "numberOfVolumes": "1",
-      "edition": "",
-      "date": "0200-00-00 ca 200",
-      "publisher": "",
-      "place": "",
-      "originalDate": "",
-      "originalPublisher": "",
-      "originalPlace": "",
-      "format": "",
-      "numPages": "",
-      "ISBN": "",
-      "DOI": "",
-      "citationKey": "Galenus200e",
-      "url": "https://galenus-verbatuim.hma-num.fr/#urn:cts:greekLit:tlg0057.tlg0115",
-      "accessDate": "",
-      "ISSN": "",
-      "archive": "",
-      "archiveLocation": "",
-      "shortTitle": "Quomodo morbum simul. sint deprehend.",
-      "language": "",
-      "libraryCatalog": "",
-      "callNumber": "113",
-      "rights": "",
-      "extra": "CTS URN: urn:cts:greekLit:tlg0057.tlg0115",
-      "tags": [
-        {
-          "tag": "_hipp"
-        },
-        {
-          "tag": "_nosol"
-        },
-        {
-          "tag": "_opus"
-        }
-      ],
-      "collections": [
-        "EEF8L3QT"
-      ],
-      "relations": {},
-      "dateAdded": "2023-05-20T15:49:20Z",
-      "dateModified": "2025-01-26T16:53:29Z"
     }
   },
   {
