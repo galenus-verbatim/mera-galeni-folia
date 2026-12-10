@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 FRAGMENT_DIR = (ROOT_DIR / "tei_chunks").absolute()
 
 CTS_INDEX = APP_DIR / "static" / "json" / "cts_index.json"
+SEARCH_INDEX_GZ = APP_DIR / "static" / "search-index.sqlite.gz"
 CREDITS_MARKDOWN = APP_DIR / "static" / "markdown" / "credits.md"
 FAQ_MARKDOWN = APP_DIR / "static" / "markdown" / "faq.md"
 UPDATES_MARKDOWN = APP_DIR / "static" / "markdown" / "actualites.md"
@@ -231,6 +233,14 @@ def _get_first_pages_per_ref(cts_urn: str, fragment_dir: Path) -> dict[str, str]
     return ref_to_first_page
 
 
+def _creator_names(creators: list[dict], creator_type: str) -> str:
+    return "; ".join(
+        f"{c.get('lastName', '')}, {c.get('firstName', '')}".strip(", ")
+        for c in creators
+        if c.get("creatorType") == creator_type
+    )
+
+
 def _build_editions_data(zotero_data: list[dict]) -> tuple[list[dict], list[str]]:
     editions = []
     for opus in zotero_data:
@@ -239,15 +249,18 @@ def _build_editions_data(zotero_data: list[dict]) -> tuple[list[dict], list[str]
         ]
         author = opus.get("author")
         authors = author.get("name", "Galenus") if author else "Galenus"
-        for ed in opus.get("verbatimEditions", []):
+        # The Greek editions, then the Latin translations (Kühn's and others),
+        # so that searches in Latin texts find their treatise in the table.
+        for ed in opus.get("verbatimEditions", []) + opus.get(
+            "verbatimTranslations", []
+        ):
             edition_cts_urn = _extract_cts_urn(ed.get("extra", ""))
             if not edition_cts_urn:
                 continue
             creators = ed.get("creators", [])
-            editors = "; ".join(
-                f"{c.get('lastName', '')}, {c.get('firstName', '')}".strip(", ")
-                for c in creators
-                if c.get("creatorType") == "editor"
+            # A translation (e.g. Kühn's) may list only a translator.
+            editors = _creator_names(creators, "editor") or _creator_names(
+                creators, "translator"
             )
             editions.append(
                 {
@@ -284,6 +297,22 @@ def write_editions_data(zotero_data: list[dict]) -> None:
     path = APP_DIR / "static" / "json" / "editions.json"
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"editions": editions, "all_tags": all_tags}, f, ensure_ascii=False)
+
+
+def _search_index_version(path: Path = SEARCH_INDEX_GZ) -> str | None:
+    """A short hash of the gzipped search index, or None if there isn't one.
+
+    The search page keeps the index it downloads in the browser under this
+    version, and downloads it again when the version changes. The deploy
+    builds the index before the site, so the hash matches what it uploads.
+    """
+    if not path.exists():
+        return None
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()[:16]
 
 
 def write_cts_index(zotero_data: list[dict], fragment_dir: Path) -> None:
@@ -431,10 +460,14 @@ def setup():
             {"Content-Type": "text/html; charset=utf-8"},
         )
 
+    search_index_version = _search_index_version()
+
     @app.route("/recherche/")
     def search():
         return (
-            render_template("recherche.html.jinja"),
+            render_template(
+                "recherche.html.jinja", search_index_version=search_index_version
+            ),
             200,
             {"Content-Type": "text/html; charset=utf-8"},
         )

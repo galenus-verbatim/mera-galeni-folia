@@ -191,6 +191,17 @@
   // GitHub Pages truncates files over ~100MB, so the (~100MB+) search index
   // is published to Cloudflare R2 instead of a Pages-served static file.
   const SEARCH_INDEX_URL = "https://pub-4be83e2b12974e25b3e6a94633c37cda.r2.dev/search-index.sqlite.gz"
+  // Identifies the index this page was built with (a hash of the .gz file),
+  // so a copy kept in the browser is used only while it is still current.
+  // null when the site was built without a local index (e.g. in development):
+  // the index is then downloaded every time.
+  const SEARCH_INDEX_VERSION = {{ search_index_version | tojson }};
+  const SEARCH_INDEX_CACHE = "galenus-search-index";
+  // See build_search_index.py: the separator in passages.forms, the
+  // search_fts column numbers in vocab.col, and how many terms one MATCH ORs.
+  const FORM_SEP = "\x1f";
+  const VOCAB_COLUMNS = { form: 0, lemma: 1 };
+  const TERMS_PER_MATCH = 500;
 
   document.addEventListener('alpine:init', () => {
     Alpine.data('search', () => ({
@@ -207,7 +218,6 @@
       sortBy: 'page_kuehn',
       selectedAuthor: 'Toutes',
       selectedTags: [],
-      selectedWorks: [],
       openSlideouts: {},
       contextCache: {},
 
@@ -218,6 +228,11 @@
       searchByForm: false,
       searchQuery: '',
       searchResults: [],
+      // passages.first_token, sorted, and the matching passage ids, to find
+      // the passage of a token id; and passages already read, by id.
+      passageStarts: [],
+      passageIds: [],
+      passageCache: new Map(),
 
       async init() {
         this.$watch('selectedAuthor', () => { this.currentPage = 1; });
@@ -238,6 +253,9 @@
         } finally {
           this.loading = false;
         }
+
+        // If this browser already has the current index, open it right away.
+        if (await this._cachedIndex()) this.loadSearchIndex();
       },
 
       // --- edition browsing methods ---
@@ -357,28 +375,31 @@
       },
 
       async loadSearchIndex() {
+        if (this.indexLoading || this.indexLoaded) return;
         this.indexLoading = true;
         try {
           const SQL = await initSqlJs({
             locateFile: (f) => `https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/${f}`,
           });
-          const res = await fetch(SEARCH_INDEX_URL);
 
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          let data;
+          const cached = await this._cachedIndex();
+          if (cached) {
+            data = await cached.arrayBuffer();
+          } else {
+            // The copy kept below replaces the HTTP cache, which could
+            // otherwise hand back an older index under the new version.
+            const res = await fetch(SEARCH_INDEX_URL, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            data = await res.arrayBuffer();
+          }
 
-          const data = await res.arrayBuffer();
           const header = new Uint8Array(data, 0, 2);
           const isGzip = header[0] === 0x1f && header[1] === 0x8b;
           let buf;
           if (isGzip) {
-            const inputStream = new ReadableStream({
-              start(controller) {
-                controller.enqueue(new Uint8Array(data));
-                controller.close();
-              }
-            });
             buf = await new Response(
-              inputStream.pipeThrough(new DecompressionStream('gzip'))
+              new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
             ).arrayBuffer();
           } else {
             buf = data;
@@ -390,11 +411,54 @@
           }
 
           this.db = new SQL.Database(new Uint8Array(buf));
+          const hasPassages = this._queryColumn(
+            "SELECT count(*) FROM sqlite_master WHERE name IN ('passages', 'vocab')", []
+          )[0] === 2;
+          if (!hasPassages) {
+            this.db.close();
+            this.db = null;
+            throw new Error("l'index téléchargé a un format obsolète ; rechargez la page plus tard");
+          }
+          this._loadPassageStarts();
           this.indexLoaded = true;
+
+          if (!cached) await this._storeIndex(data);
         } catch (err) {
           alert(`Erreur de chargement de l'index : ${err.message}`);
         } finally {
           this.indexLoading = false;
+        }
+      },
+
+      // --- the copy of the index kept in the browser (Cache API) ---
+      _indexCacheKey() {
+        return `${SEARCH_INDEX_URL}?v=${SEARCH_INDEX_VERSION}`;
+      },
+
+      async _cachedIndex() {
+        if (!SEARCH_INDEX_VERSION || !('caches' in window)) return null;
+        try {
+          const cache = await caches.open(SEARCH_INDEX_CACHE);
+          return (await cache.match(this._indexCacheKey())) || null;
+        } catch (err) {
+          return null;
+        }
+      },
+
+      // Keeps the downloaded (still gzipped) index, replacing any older one.
+      // Failing to store it (no space, private browsing) is not an error: the
+      // next visit just downloads it again.
+      async _storeIndex(data) {
+        if (!SEARCH_INDEX_VERSION || !('caches' in window)) return;
+        try {
+          const cache = await caches.open(SEARCH_INDEX_CACHE);
+          const key = this._indexCacheKey();
+          for (const request of await cache.keys()) {
+            if (request.url !== key) await cache.delete(request);
+          }
+          await cache.put(key, new Response(data, { headers: { 'Content-Type': 'application/x-gzip' } }));
+        } catch (err) {
+          console.warn('Could not keep the search index in this browser:', err);
         }
       },
 
@@ -404,10 +468,13 @@
 
         const useLike = this._useLikeSearch(this.searchQuery);
 
-        if (useLike) {
-          this._runLikeSearch();
-        } else {
-          this._runFtsSearch();
+        try {
+          const ids = useLike ? this._likeSearchIds() : this._ftsSearchIds();
+          this.searchResults = this._hitRows(ids);
+        } catch (err) {
+          console.error('Search error:', err);
+
+          this.searchResults = [];
         }
       },
 
@@ -445,119 +512,151 @@
         return pattern || null;
       },
 
-      _buildWorkFilter(params) {
-        if (this.selectedWorks.length === 0) return '';
+      _queryColumn(sql, params) {
+        const stmt = this.db.prepare(sql);
+        const values = [];
 
-        const placeholders = this.selectedWorks.map(() => 't.token_urn LIKE ?').join(' OR ');
-
-        this.selectedWorks.forEach(cts => params.push(cts + ':%'));
-
-        return `AND (${placeholders})`;
-      },
-
-      _collectRows(stmt) {
-        const rows = [];
-
-        while (stmt.step()) rows.push(stmt.getAsObject());
-
+        stmt.bind(params);
+        while (stmt.step()) values.push(stmt.get()[0]);
         stmt.free();
 
-        return rows.map(row => ({
-          ...row,
-          url: `${BASE_URL}${row.chapter_urn}#${row.token_urn}`
-        }));
+        return values;
       },
 
-      _runFtsSearch() {
+      // Token ids matching the search box, in corpus order (at most 1000).
+      _ftsSearchIds() {
         const ftsQuery = this._buildFtsQuery(this.searchQuery);
 
-        if (!ftsQuery) { this.searchResults = []; return; }
+        if (!ftsQuery) return [];
 
-        try {
-          const params = [ftsQuery];
-          const workFilter = this._buildWorkFilter(params);
-          const stmt = this.db.prepare(`
-            SELECT t.id, t.token_urn, t.title, t.language,
-                   CASE WHEN instr(t.token_urn, '@') > 0
-                        THEN substr(t.token_urn, 1, instr(t.token_urn, '@') - 1)
-                        ELSE t.token_urn END AS chapter_urn
-            FROM tokens t
-            JOIN (SELECT rowid FROM search_fts WHERE search_fts MATCH ?) AS fts
-              ON t.id = fts.rowid
-            ${workFilter}
-            ORDER BY t.id
-            LIMIT 1000
-          `);
-
-          stmt.bind(params);
-
-          this.searchResults = this._collectRows(stmt);
-        } catch (err) {
-          console.error('Search error:', err);
-
-          this.searchResults = [];
-        }
+        return this._queryColumn(
+          'SELECT docid FROM search_fts WHERE search_fts MATCH ? ORDER BY docid LIMIT 1000',
+          [ftsQuery],
+        );
       },
 
-      _runLikeSearch() {
+      // For a leading wildcard, which FTS4 can't handle: find the matching
+      // terms in vocab, then MATCH them, a batch at a time (at most 50 ids).
+      _likeSearchIds() {
         const likePattern = this._buildLikePattern(this.searchQuery);
 
-        if (!likePattern) { this.searchResults = []; return; }
+        if (!likePattern) return [];
 
         const column = this.searchByForm ? 'form' : 'lemma';
+        const terms = this._queryColumn(
+          'SELECT term FROM vocab WHERE col = ? AND term LIKE ?',
+          [VOCAB_COLUMNS[column], likePattern],
+        );
+        let ids = [];
 
-        try {
-          const params = [likePattern];
-          const workFilter = this._buildWorkFilter(params);
-          const stmt = this.db.prepare(`
-            SELECT t.id, t.token_urn, t.title, t.language,
-                   CASE WHEN instr(t.token_urn, '@') > 0
-                        THEN substr(t.token_urn, 1, instr(t.token_urn, '@') - 1)
-                        ELSE t.token_urn END AS chapter_urn
-            FROM tokens t
-            JOIN search_fts fts ON t.id = fts.rowid
-            WHERE fts.${column} LIKE ?
-            ${workFilter}
-            ORDER BY t.id
-            LIMIT 50
-          `);
+        for (let i = 0; i < terms.length; i += TERMS_PER_MATCH) {
+          const match = terms.slice(i, i + TERMS_PER_MATCH).map(t => `${column}:${t}`).join(' OR ');
+          ids = ids.concat(this._queryColumn(
+            'SELECT docid FROM search_fts WHERE search_fts MATCH ? ORDER BY docid LIMIT 50',
+            [match],
+          ));
+        }
 
-          stmt.bind(params);
+        return ids.sort((a, b) => a - b).slice(0, 50);
+      },
 
-          this.searchResults = this._collectRows(stmt);
-        } catch (err) {
-          console.error('Search error:', err);
+      // --- passages: a hit's form, URN and context come from its passage ---
+      _loadPassageStarts() {
+        const stmt = this.db.prepare('SELECT id, first_token FROM passages ORDER BY first_token');
 
-          this.searchResults = [];
+        this.passageIds = [];
+        this.passageStarts = [];
+        while (stmt.step()) {
+          const [id, firstToken] = stmt.get();
+          this.passageIds.push(id);
+          this.passageStarts.push(firstToken);
+        }
+        stmt.free();
+      },
+
+      _passageIdOf(tokenId) {
+        // The last passage starting at or before tokenId.
+        let lo = 0;
+        let hi = this.passageStarts.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (this.passageStarts[mid] <= tokenId) lo = mid; else hi = mid - 1;
+        }
+        return this.passageIds[lo];
+      },
+
+      // Reads passages not read yet. Each gets its forms, and the occurrence
+      // of each form so far in the passage, as in the token URNs.
+      _readPassages(ids) {
+        const missing = [...new Set(ids)].filter(id => !this.passageCache.has(id));
+
+        for (let i = 0; i < missing.length; i += 500) {
+          const batch = missing.slice(i, i + 500);
+          const stmt = this.db.prepare(
+            `SELECT id, urn, title, language, first_token, forms FROM passages WHERE id IN (${batch.map(() => '?').join(',')})`
+          );
+          stmt.bind(batch);
+          while (stmt.step()) {
+            const row = stmt.getAsObject();
+            const forms = row.forms.split(FORM_SEP);
+            const counts = new Map();
+            const occurrences = forms.map(f => {
+              counts.set(f, (counts.get(f) || 0) + 1);
+              return counts.get(f);
+            });
+            this.passageCache.set(row.id, { ...row, forms, occurrences });
+          }
+          stmt.free();
         }
       },
 
+      _hitRows(ids) {
+        const passageIds = ids.map(id => this._passageIdOf(id));
+
+        this._readPassages(passageIds);
+
+        return ids.map((id, i) => {
+          const passage = this.passageCache.get(passageIds[i]);
+          const k = id - passage.first_token;
+          const tokenUrn = `${passage.urn}@${passage.forms[k]}[${passage.occurrences[k]}]`;
+
+          return {
+            id,
+            token_urn: tokenUrn,
+            title: passage.title,
+            language: passage.language,
+            chapter_urn: passage.urn,
+            url: `${BASE_URL}${passage.urn}#${tokenUrn}`,
+          };
+        });
+      },
+
+      // The hit with up to three words either side, within its passage.
       _loadContext(matchId) {
         try {
-          const stmt = this.db.prepare(`
-            SELECT t.original_form, t.token_urn, (t.id = ?) AS is_match
-            FROM tokens t
-            WHERE t.id BETWEEN ? - 3 AND ? + 3
-            ORDER BY t.id
-          `);
-          stmt.bind([matchId, matchId, matchId]);
+          const passageId = this._passageIdOf(matchId);
 
-          const rows = [];
+          this._readPassages([passageId]);
 
-          while (stmt.step()) rows.push(stmt.getAsObject());
+          const passage = this.passageCache.get(passageId);
+          const k = matchId - passage.first_token;
+          const words = [];
 
-          stmt.free();
+          for (let j = Math.max(0, k - 3); j <= Math.min(passage.forms.length - 1, k + 3); j++) {
+            const form = this._escapeHtml(passage.forms[j]);
+            words.push(j === k ? `<strong>${form}</strong>` : form);
+          }
 
-          return rows
-            .map(r => r.is_match
-              ? `<strong>${r.original_form}</strong>`
-              : r.original_form)
-            .join(' ');
+          return words.join(' ');
         } catch (err) {
           console.error('Context error:', err);
 
           return '';
         }
+      },
+
+      _escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       },
 
       _stripDiacritics(str) {

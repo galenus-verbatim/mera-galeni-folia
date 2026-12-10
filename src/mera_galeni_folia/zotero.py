@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import re
 import time
-
 from pathlib import Path
 from typing import Any
 
@@ -184,6 +183,11 @@ def read_zotero_json(path: Path | None = None) -> list[dict[str, Any]]:
             for item in editiones_verbatim
             if item.get("callNumber") == fichtner_number
         ]
+        verbatim_translations = [
+            item
+            for item in translationes_verbatim
+            if item.get("callNumber") == fichtner_number
+        ]
 
         extra = _parse_extra(opus.get("extra"))
         cts_urn = extra.get("CTS URN")
@@ -222,6 +226,8 @@ def read_zotero_json(path: Path | None = None) -> list[dict[str, Any]]:
             "notes": notes,
             "tags": [tag["tag"] for tag in opus.get("tags", [])],
             "verbatimEditions": verbatim_editions,
+            # All of the opus's translationes verbatim (Latin), Kühn's included.
+            "verbatimTranslations": verbatim_translations,
         }
         results.append(result)
 
