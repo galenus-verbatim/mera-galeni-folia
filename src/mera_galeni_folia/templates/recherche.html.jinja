@@ -87,6 +87,9 @@
           <th :aria-sort="`${sortBy === 'page_kuehn' ? (sortAscending ? 'ascending' : 'descending') : 'none'}`">
             <button class="cursor-pointer" @click="updateSort('page_kuehn')">Page Kühn</button><span aria-hidden="true"></span>
           </th>
+          <th :aria-sort="`${sortBy === 'authors' ? (sortAscending ? 'ascending' : 'descending') : 'none'}`">
+            <button class="cursor-pointer" @click="updateSort('authors')">Auteur</button><span aria-hidden="true"></span>
+          </th>
           <th :aria-sort="`${sortBy === 'editors' ? (sortAscending ? 'ascending' : 'descending') : 'none'}`">
             <button class="cursor-pointer" @click="updateSort('editors')">Editeur(s)</button><span aria-hidden="true"></span>
           </th>
@@ -117,8 +120,7 @@
             :class="{
               'cursor-pointer': editionIsClickable(edition),
               'cursor-default': !editionIsClickable(edition),
-              'bg-olive-300 hover:bg-olive-400': editionHasResults(edition),
-              'hover:bg-olive-200': editionIsClickable(edition) && !editionHasResults(edition),
+              'hover:bg-olive-200': editionIsClickable(edition),
             }"
             :aria-expanded="openSlideouts[edition.cts] ? 'true' : 'false'"
             @click="editionIsClickable(edition) && toggleSlideout(edition)"
@@ -127,6 +129,7 @@
               <span x-show="editionIsClickable(edition)" x-text="openSlideouts[edition.cts] ? '▼' : '▶'" class="text-yellow-700"></span>
               <span x-text="`${edition.kuehnEditionVolume}.${(edition.kuehnEditionPages || '').split('-')[0]} [${edition.callNumber} Ficht.]`">
             </td>
+            <td x-text="authorAbbreviation(edition.authors)"></td>
             <td>
               <a :href="`${baseURL}#${edition.cts.split('.').slice(0, -1).join('.')}`" title="more info" class="text-yellow-700" target="_blank" @click.stop x-text="editorLastName(edition.editors)"></a>
             </td>
@@ -146,7 +149,7 @@
             </td>
           </tr>
           <tr x-show="openSlideouts[edition.cts]" x-collapse>
-            <td colspan="8" class="bg-olive-50 px-8 py-2">
+            <td colspan="9" class="bg-olive-50 px-8 py-2">
               <ul class="text-sm space-y-1">
                 <template x-for="result in searchResults.filter(r => r.chapter_urn.startsWith(edition.cts + ':'))" :key="result.id">
                   <li>
@@ -221,6 +224,7 @@
         this.$watch('selectedTags', () => { this.currentPage = 1; });
         this.$watch('ignoreDuplicates', () => { this.currentPage = 1; });
         this.$watch('sortBy', () => { this.currentPage = 1; });
+        this.$watch('searchResults', () => { this.currentPage = 1; });
 
         this.loading = true;
         try {
@@ -245,6 +249,12 @@
 
       editorLastName(editor) { return editor.split(', ')[0]; },
 
+      // Matches the labels of the author filter above.
+      authorAbbreviation(author) {
+        if (!author) return '';
+        return author.startsWith('Pseudo-Galen') ? 'Ps.-Gal.' : author.startsWith('Galen') ? 'Gal.' : author;
+      },
+
       loadMore() { this.currentPage++; },
 
       _filterAndSort() {
@@ -260,6 +270,11 @@
           result = result.filter(function(e) {
             return this.selectedTags.every(function(t) { return e.tags.includes(t); });
           }.bind(this));
+        }
+
+        // Once a search has been run, show only the treatises with hits.
+        if (this.searchActive) {
+          result = result.filter(e => this.editionHasResults(e));
         }
 
         if (this.sortBy === 'page_kuehn') {
@@ -314,6 +329,11 @@
       },
 
       // --- full-text search methods ---
+      get searchActive() {
+        const q = this.searchQuery.trim();
+        return this.indexLoaded && q !== '' && q !== '*';
+      },
+
       editionHasResults(edition) {
         return this.searchResults.some(r => r.chapter_urn.startsWith(edition.cts + ':'));
       },
