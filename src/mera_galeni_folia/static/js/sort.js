@@ -25,8 +25,7 @@
         a.innerHTML = '<div class="font-bold">[' + esc(item.c) + ']</div><p class="italic list-col-wrap text-zinc-600">' + esc(item.lt) + '</p>';
         break;
       case 'kuehn':
-        var pages = (item.kp || '').split('-')[0];
-        a.innerHTML = '<div><span class="font-bold">' + esc(item.kv) + '.' + esc(pages) + '</span> [' + esc(item.c) + ' Ficht.]</div><p class="italic list-col-wrap text-zinc-600">' + esc(item.lt) + '</p>';
+        a.innerHTML = '<div><span class="font-bold">' + esc(item.kl) + '</span> [' + esc(item.c) + ' Ficht.]</div><p class="italic list-col-wrap text-zinc-600">' + esc(item.lt) + '</p>';
         break;
       case 'titLatAbbr':
         a.innerHTML = '<div class="italic">' + esc(item.la) + ' <span class="text-zinc-600">[' + esc(item.c) + ']</span></div>';

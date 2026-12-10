@@ -211,6 +211,11 @@ def read_zotero_json(path: Path | None = None) -> list[dict[str, Any]]:
             "kuehnEditionVolume": (
                 kuehn_edition.get("volume") if kuehn_edition else None
             ),
+            "kuehnLabel": (
+                kuehn_label(kuehn_edition.get("volume"), kuehn_edition.get("pages"))
+                if kuehn_edition
+                else None
+            ),
             "latinAbbreviatedTitle": opus.get("shortTitle"),
             "latinTitle": kuehn_edition["title"] if kuehn_edition else None,
             "modernTranslations": modern_translations,
@@ -252,15 +257,45 @@ def sort_by_fichtner(items: list[dict]) -> list[dict]:
     )
 
 
+def _kuehn_volume_key(volume: str | None) -> tuple[int, str]:
+    """Sort key for the first volume of a Kühn volume (range): "17b-18a" -> (17, "b").
+
+    The letter matters: 17a, 17b, 18a and 18b are separate volumes.
+    """
+    first = (volume or "").split("-")[0].strip()
+    m = re.match(r"(\d+)\s*([a-z]*)", first, re.IGNORECASE)
+    if not m:
+        return (0, "")
+    return (int(m.group(1)), m.group(2).lower())
+
+
+def kuehn_label(volume: str | None, pages: str | None) -> str | None:
+    """Short Kühn reference for a work, as shown in the landing-page and search lists.
+
+    A work within one volume gets its first page: ("17a", "480-792") -> "17a.480".
+    A work spanning two volumes gets its full range, since a single page would be
+    ambiguous: ("17a-17b", "793-1009 1-344") -> "17a.793–17b.344". The page ranges
+    of the two volumes are separated by a space or a semicolon in Zotero.
+    """
+    if not volume:
+        return None
+    pages = (pages or "").strip()
+    volumes = [v.strip() for v in volume.split("-")]
+    ranges = [r for r in re.split(r"[;\s]+", pages) if r]
+    if len(volumes) == 2 and len(ranges) == 2:
+        start = ranges[0].split("-")[0]
+        end = ranges[1].split("-")[-1]
+        return f"{volumes[0]}.{start}\u2013{volumes[1]}.{end}"
+    return f"{volume}.{pages.split('-')[0]}"
+
+
 def sort_by_kuehn(items: list[dict]) -> list[dict]:
-    """kuehn — by volume then first page."""
+    """kuehn — by (first) volume, including its letter, then first page."""
     with_kuehn = [i for i in items if i.get("kuehnEditionVolume")]
     return sorted(
         with_kuehn,
         key=lambda i: (
-            _int_or_zero(
-                re.sub(r"[^\d]", "", (i.get("kuehnEditionVolume") or "").split("-")[0])
-            ),
+            _kuehn_volume_key(i.get("kuehnEditionVolume")),
             _int_or_zero((i.get("kuehnEditionPages") or "").split("-")[0]),
         ),
     )

@@ -127,7 +127,7 @@
           >
             <td>
               <span x-show="editionIsClickable(edition)" x-text="openSlideouts[edition.cts] ? '▼' : '▶'" class="text-yellow-700"></span>
-              <span x-text="`${edition.kuehnEditionVolume}.${(edition.kuehnEditionPages || '').split('-')[0]} [${edition.callNumber} Ficht.]`">
+              <span x-text="`${edition.kuehnLabel || ''} [${edition.callNumber} Ficht.]`">
             </td>
             <td x-text="authorAbbreviation(edition.authors)"></td>
             <td>
