@@ -18,13 +18,13 @@
   {% endif %}
 
   {# ── Center column: Greek / Latin text ── #}
-  <div class="mx-4 flex-1 min-w-0 transition-all duration-300 ease-in-out resize-x" :class="showViewer ? 'max-w-2/5' : 'max-w-none'">
-    <div class="bg-white card mb-4 p-4 shadow-sm overflow-y-scroll max-h-48">
+  <div class="mx-4 flex-1 min-w-0 max-h-screen flex flex-col transition-all duration-300 ease-in-out resize-x" :class="showViewer ? 'max-w-2/5' : 'max-w-none'">
+    <div class="bg-white card mb-4 p-4 shadow-sm overflow-y-scroll max-h-48 shrink-0">
       {% with item = zotero_item %}
         {% include "components/BibliographicItem.html.jinja" %}
       {% endwith %}
     </div>
-    <div class="mt-8">
+    <div class="mt-8 shrink-0">
       <span>
         {% if zotero_item.author.name == "Galenus" %}
           Gal.
@@ -44,7 +44,7 @@
       <span>{{ current_urn.rsplit(":", 1)[1] }}</span>.
       <span>{{ critical_edition.extra.split('CTS URN: ')[1] if critical_edition.extra and 'CTS URN: ' in critical_edition.extra else '' }}</span>
     </div>
-    <div class="join grid grid-cols-2 py-8">
+    <div class="join grid grid-cols-2 py-8 shrink-0">
       {% if previous_urn %}
         <a class="join-item btn btn-outline" href="{{ url_for('reading', urn=previous_urn) }}">Previous</a>
       {% endif %}
@@ -52,20 +52,23 @@
         <a class="join-item btn btn-outline{% if not previous_urn %} col-start-2{% endif %}" href="{{  url_for('reading', urn=next_urn) }}">Next</a>
       {% endif %}
     </div>
-    <div class="text">
-      {% for container in text_containers %}
-        {% with text_container = container %}
-          {% include 'components/ReadableTextContainer.html.jinja' %}
-        {% endwith %}
-      {% endfor %}
-    </div>
-    <div class="join grid grid-cols-2 py-8">
-      {% if previous_urn %}
-        <a class="join-item btn btn-outline" href="{{ url_for('reading', urn=previous_urn) }}">Previous</a>
-      {% endif %}
-      {% if next_urn %}
-        <a class="join-item btn btn-outline" href="{{  url_for('reading', urn=next_urn) }}">Next</a>
-      {% endif %}
+    {# Only the text (and the bottom navigation) scrolls; the header above stays put. #}
+    <div class="flex-1 min-h-0 overflow-y-auto">
+      <div class="text">
+        {% for container in text_containers %}
+          {% with text_container = container %}
+            {% include 'components/ReadableTextContainer.html.jinja' %}
+          {% endwith %}
+        {% endfor %}
+      </div>
+      <div class="join grid grid-cols-2 py-8">
+        {% if previous_urn %}
+          <a class="join-item btn btn-outline" href="{{ url_for('reading', urn=previous_urn) }}">Previous</a>
+        {% endif %}
+        {% if next_urn %}
+          <a class="join-item btn btn-outline{% if not previous_urn %} col-start-2{% endif %}" href="{{  url_for('reading', urn=next_urn) }}">Next</a>
+        {% endif %}
+      </div>
     </div>
   </div>
 
