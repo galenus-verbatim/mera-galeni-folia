@@ -23,7 +23,10 @@ container are carried forward to the next textpart div in document order.
 Files are rewritten in place, and only when something moved. Run before
 `kodon ingest parse`:
 
-    uv run galenus-normalize ./galenus_cts/data
+    uv run galenus-normalize
+
+With no argument, it processes $GALENUS_CTS_DIR/data (default:
+./galenus_cts/data; see mera_galeni_folia.config).
 """
 
 import argparse
@@ -31,6 +34,8 @@ import sys
 from pathlib import Path
 
 from lxml import etree
+
+from mera_galeni_folia.config import TEI_DATA_DIR
 
 TEI_NS = "http://www.tei-c.org/ns/1.0"
 BREAK_TAGS = {f"{{{TEI_NS}}}pb", f"{{{TEI_NS}}}milestone", f"{{{TEI_NS}}}cb"}
@@ -115,8 +120,16 @@ def normalize_file(path: Path) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("data_dir", type=Path, help="e.g. ./galenus_cts/data")
+    parser.add_argument(
+        "data_dir",
+        type=Path,
+        nargs="?",
+        default=TEI_DATA_DIR,
+        help=f"TEI data directory (default: $GALENUS_CTS_DIR/data, currently {TEI_DATA_DIR})",
+    )
     args = parser.parse_args(argv)
+    if not args.data_dir.is_dir():
+        parser.error(f"TEI data directory not found: {args.data_dir}")
 
     files_changed = total_moved = failures = 0
     for path in sorted(args.data_dir.rglob("*.xml")):

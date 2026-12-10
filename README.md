@@ -39,6 +39,22 @@ $ uv venv .venv
 To start the development server, simply run `$ uv run galenus-dev` from
 the root directory of this repository.
 
+### TEI sources
+
+The TEI XML files come from
+[galenus_cts](https://github.com/galenus-verbatim/galenus_cts). By default
+they are expected at `./galenus_cts` (this is where CI checks them out). To use
+a checkout elsewhere, such as a sibling directory, set `GALENUS_CTS_DIR`
+(e.g. in your `.envrc`):
+
+```sh
+$ export GALENUS_CTS_DIR=../galenus_cts
+$ uv run galenus-normalize                       # reads $GALENUS_CTS_DIR/data
+$ uv run kodon ingest parse "$GALENUS_CTS_DIR/data"
+```
+
+Note that `galenus-normalize` rewrites the XML files in place.
+
 ## Building
 
 The static files are built using [Frozen Flask](https://frozen-flask.readthedocs.io/en/latest/).
