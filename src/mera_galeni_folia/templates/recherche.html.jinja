@@ -12,13 +12,25 @@
     <div class="bg-olive-200 p-8 rounded-sm shadow-md w-full">
       <fieldset class="fieldset flex">
         <input type="radio" class="radio bg-olive-100" id="toutes" name="author" x-model="selectedAuthor" value="Toutes" checked="true" />
-        <label class="label mr-4" for="gal">Tout le corpus</label>
+        <label class="label mr-4" for="toutes">Tout le corpus</label>
 
         <input type="radio" class="radio bg-olive-100" id="gal" name="author" x-model="selectedAuthor" value="Galenus" />
         <label class="label mr-4" for="gal">Gal.</label>
 
         <input type="radio" class="radio bg-olive-100" id="ps-gal" name="author" x-model="selectedAuthor" value="Pseudo-Galen" />
         <label class="label mr-4" for="ps-gal">Ps.-Gal.</label>
+      </fieldset>
+
+      <fieldset class="fieldset flex">
+        <span class="mr-2">Langue : </span>
+        <input type="radio" class="radio bg-olive-100" id="lang-toutes" name="language" x-model="selectedLanguage" value="Toutes" />
+        <label class="label mr-4" for="lang-toutes">Toutes</label>
+        <template x-for="lang in allLanguages" :key="lang">
+          <div class="flex items-center">
+            <input type="radio" class="radio bg-olive-100 mr-2" :id="`lang-${lang}`" name="language" x-model="selectedLanguage" :value="lang" />
+            <label class="label mr-4" :for="`lang-${lang}`" x-text="lang"></label>
+          </div>
+        </template>
       </fieldset>
 
       <fieldset class="fieldset">
@@ -93,6 +105,9 @@
           <th :aria-sort="`${sortBy === 'editors' ? (sortAscending ? 'ascending' : 'descending') : 'none'}`">
             <button class="cursor-pointer" @click="updateSort('editors')">Editeur(s)</button><span aria-hidden="true"></span>
           </th>
+          <th :aria-sort="`${sortBy === 'language' ? (sortAscending ? 'ascending' : 'descending') : 'none'}`">
+            <button class="cursor-pointer" @click="updateSort('language')">Langue</button><span aria-hidden="true"></span>
+          </th>
           <th :aria-sort="`${sortBy === 'greek_title' ? (sortAscending ? 'ascending' : 'descending') : 'none'}`">
             <button class="cursor-pointer" @click="updateSort('greek_title')">Titre grec</button><span aria-hidden="true"></span>
           </th>
@@ -133,12 +148,13 @@
             <td>
               <a :href="`${baseURL}#${edition.cts.split('.').slice(0, -1).join('.')}`" title="more info" class="text-yellow-700" target="_blank" @click.stop x-text="editorLastName(edition.editors)"></a>
             </td>
-            <td>
-              <a :href="`${baseURL}${edition.cts}`" :title="edition.cts" class="text-yellow-700" x-text="edition.greek_title" @click.stop></a>
+            <td x-text="edition.language"></td>
+            <td class="title-cell" :title="edition.greek_title">
+              <div><a :href="`${baseURL}${edition.cts}`" class="text-yellow-700" x-text="edition.greek_title" @click.stop></a></div>
             </td>
-            <td x-text="edition.latin_title || edition.title"></td>
-            <td x-text="edition.french_title"></td>
-            <td x-text="edition.english_title"></td>
+            <td class="title-cell" :title="edition.latin_title || edition.title"><div x-text="edition.latin_title || edition.title"></div></td>
+            <td class="title-cell" :title="edition.french_title"><div x-text="edition.french_title"></div></td>
+            <td class="title-cell" :title="edition.english_title"><div x-text="edition.english_title"></div></td>
             <td x-text="edition.tags?.join(', ').replaceAll('_', '')"></td>
             <td>
               <a :href="`${baseURL}#${edition.cts.split('.').slice(0, -1).join('.')}`" title="more info" class="text-yellow-700" target="_blank" @click.stop>
@@ -149,7 +165,7 @@
             </td>
           </tr>
           <tr x-show="openSlideouts[edition.cts]" x-collapse>
-            <td colspan="9" class="bg-olive-50 px-8 py-2">
+            <td colspan="10" class="bg-olive-50 px-8 py-2">
               <ul class="text-sm space-y-1">
                 <template x-for="result in searchResults.filter(r => r.chapter_urn.startsWith(edition.cts + ':'))" :key="result.id">
                   <li>
@@ -217,6 +233,8 @@
       sortAscending: true,
       sortBy: 'page_kuehn',
       selectedAuthor: 'Toutes',
+      selectedLanguage: 'Toutes',
+      allLanguages: [],
       selectedTags: [],
       openSlideouts: {},
       contextCache: {},
@@ -236,6 +254,7 @@
 
       async init() {
         this.$watch('selectedAuthor', () => { this.currentPage = 1; });
+        this.$watch('selectedLanguage', () => { this.currentPage = 1; });
         this.$watch('selectedTags', () => { this.currentPage = 1; });
         this.$watch('ignoreDuplicates', () => { this.currentPage = 1; });
         this.$watch('sortBy', () => { this.currentPage = 1; });
@@ -247,6 +266,9 @@
           var data = await res.json();
           this.allEditions = data.editions;
           this.allTags = data.all_tags;
+          // Greek first, then the others as they appear (lat, then fra, deu…).
+          const languages = [...new Set(data.editions.map(e => e.language).filter(Boolean))];
+          this.allLanguages = languages.toSorted((a, b) => (b === 'grc') - (a === 'grc'));
           this.loaded = true;
         } catch (e) {
           console.error('Failed to load editions data:', e);
@@ -283,6 +305,9 @@
           result = result.filter(function(e) {
             return e.authors === this.selectedAuthor || e.authors.startsWith(this.selectedAuthor);
           }.bind(this));
+        }
+        if (this.selectedLanguage !== 'Toutes') {
+          result = result.filter(e => e.language === this.selectedLanguage);
         }
         if (this.selectedTags.length > 0) {
           result = result.filter(function(e) {
@@ -673,6 +698,19 @@
 </script>
 
 <style>
+  /* Keeps the four title columns narrow: long titles are cut off after two
+     lines; the whole title shows on hover. */
+  td.title-cell {
+    max-width: 14rem;
+  }
+
+  td.title-cell > div {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
   th[aria-sort="ascending"] span::after {
     color: currentColor;
     content: "▼";

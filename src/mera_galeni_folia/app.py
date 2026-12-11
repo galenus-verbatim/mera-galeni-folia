@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -95,6 +96,16 @@ def _extract_cts_urn(extra: str | Any) -> str | None:
         if line.startswith("CTS URN: "):
             return line.split("CTS URN: ", 1)[1].strip()
     return None
+
+
+def _edition_language(cts_urn: str) -> str:
+    """The language code in a CTS edition URN's version, e.g. 'grc' or 'lat'.
+
+    'urn:cts:greekLit:tlg0057.tlg001.verbatim-lat1' -> 'lat'.
+    """
+    version = cts_urn.rsplit(".", 1)[-1]
+    match = re.search(r"-([a-z]{3})\d*$", version)
+    return match.group(1) if match else ""
 
 
 def _chunk_dir_and_metadata(cts_urn: str, json_dir: Path) -> tuple[Path, dict] | None:
@@ -270,6 +281,7 @@ def _build_editions_data(zotero_data: list[dict]) -> tuple[list[dict], list[str]
                     "kuehnLabel": opus.get("kuehnLabel"),
                     "callNumber": opus.get("callNumber"),
                     "editors": editors,
+                    "language": _edition_language(edition_cts_urn),
                     "greek_title": opus.get("greekTitle"),
                     "latin_title": opus.get("latinTitle"),
                     "french_title": opus.get("frenchTitle"),
