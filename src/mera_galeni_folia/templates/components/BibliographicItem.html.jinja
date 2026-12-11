@@ -44,20 +44,29 @@
             <strong class="text-zinc-600">editio(nes) critica(e):</strong>
             <span>{{ item.criticalEditions | map(attribute='_formatted') | join('; ') }}</span>
         </div>
-        {% if item.kuehnEdition %}
+        {% if item.verbatimTranslations %}
             <div>
-                <strong class="text-zinc-600">translatio Latina:</strong>
-                <span>{{ item.latinTitle }}, {{ item.kuehnEdition.date }}, vol. {{ item.kuehnEdition.volume }}, pp. {{ item.kuehnEdition.pages }}.</span>
-                {% set kuehn_extra = item.kuehnEdition.extra %}
-                {% if kuehn_extra is string %}
-                    {% for line in kuehn_extra.split('\n') %}
-                        {% if line.startswith('CTS URN: ') %}
-                            <span>{{ line.split('CTS URN: ')[1] }}</span>
+                <strong class="text-zinc-600">translatio(nes) Latina(e):</strong>
+                {# Kühn's and any other Latin translations, sorted by date #}
+                {% for translation in item.verbatimTranslations|sort(attribute='date') %}
+                <div>
+                    <a class="text-yellow-700" href="{{ translation._route }}">
+                        <em>{{ translation.title }}</em>,
+                        {# Kühn is credited as translator; other translations may credit an editor. #}
+                        {% set translator = translation.creators | selectattr('creatorType', 'equalto', 'translator') | map(attribute='lastName') | first
+                            or translation.creators | selectattr('creatorType', 'equalto', 'editor') | map(attribute='lastName') | first %}
+                        {% if translator %}
+                        <span>{{ translator }}</span>,
                         {% endif %}
-                    {% endfor %}
-                {% elif kuehn_extra is mapping and kuehn_extra.get('CTS URN') %}
-                    <span>{{ kuehn_extra['CTS URN'] }}</span>
-                {% endif %}
+                        <span>{{ translation.date }}</span>,
+                        {% if translation.volume %}
+                        <span>vol. {{ translation.volume }}</span>,
+                        {% endif %}
+                        <span>pp. {{ translation.pages }}</span>.
+                        <span>{{ translation.extra.split('CTS URN: ')[1] if translation.extra is string and 'CTS URN: ' in translation.extra else '' }}</span>
+                    </a>
+                </div>
+                {% endfor %}
             </div>
         {% endif %}
         {% if item.modernTranslations %}

@@ -16,13 +16,17 @@ from lxml import etree
 from mera_galeni_folia.build import (
     _format_critical_edition,
     _format_modern_translation,
-    _int_or_zero,
 )
 from mera_galeni_folia.reading import (
     get_iiif_config,
     load_images_config,
 )
-from mera_galeni_folia.zotero import SORT_ORDERS, fetch_opera, read_zotero_json
+from mera_galeni_folia.zotero import (
+    SORT_ORDERS,
+    fetch_opera,
+    read_zotero_json,
+    sort_by_fichtner,
+)
 
 APP_DIR = Path(__file__).resolve().parent
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -395,14 +399,13 @@ def setup():
                 edition["_formatted"] = _format_critical_edition(edition)
             for translation in item.get("modernTranslations", []):
                 translation["_formatted"] = _format_modern_translation(translation)
-            for edition in item.get("verbatimEditions", []):
+            for edition in item.get("verbatimEditions", []) + item.get(
+                "verbatimTranslations", []
+            ):
                 cts_urn = _extract_cts_urn(edition.get("extra", ""))
                 edition["_route"] = url_for("reading", urn=cts_urn) if cts_urn else "#"
 
-        items = sorted(
-            [i for i in zotero_data if i.get("callNumber")],
-            key=lambda i: _int_or_zero(i["callNumber"]),
-        )
+        items = sort_by_fichtner(zotero_data)
 
         sorted_lists: dict[str, list] = {}
         sorted_lists_light: dict[str, list] = {}
@@ -523,7 +526,9 @@ def setup():
             edition["_formatted"] = _format_critical_edition(edition)
         for translation in zotero_item.get("modernTranslations", []):
             translation["_formatted"] = _format_modern_translation(translation)
-        for edition in zotero_item.get("verbatimEditions", []):
+        for edition in zotero_item.get("verbatimEditions", []) + zotero_item.get(
+            "verbatimTranslations", []
+        ):
             verbatim_edition_urn = _extract_cts_urn(edition.get("extra", ""))
             edition["_route"] = (
                 url_for("reading", urn=verbatim_edition_urn)
@@ -572,7 +577,9 @@ def setup():
             page_citation = f"pp. {str(current_page_n).split('.')[-1]}–{str(last_page_n).split('.')[-1]}"
 
         critical_edition = None
-        for edition in zotero_item.get("verbatimEditions", []):
+        for edition in zotero_item.get("verbatimEditions", []) + zotero_item.get(
+            "verbatimTranslations", []
+        ):
             verbatim_edition_urn = _extract_cts_urn(edition.get("extra", ""))
 
             if str(urn).startswith(str(verbatim_edition_urn)):

@@ -255,12 +255,22 @@ def sort_by_latin_title(items: list[dict]) -> list[dict]:
     )
 
 
+def _fichtner_key(call_number: str) -> tuple[int, str]:
+    """Sort key for a Fichtner number: "096b" -> (96, "b").
+
+    The number sorts numerically and a lettered number follows its plain one,
+    so 095, 096a, 096b, 096c, 097.
+    """
+    m = re.match(r"\s*(\d+)\s*(.*)", call_number)
+    if not m:
+        return (0, call_number.strip().lower())
+    return (int(m.group(1)), m.group(2).strip().lower())
+
+
 def sort_by_fichtner(items: list[dict]) -> list[dict]:
-    """fichtner — numeric sort on callNumber."""
+    """fichtner — numeric sort on callNumber, then any letter suffix."""
     with_cn = [i for i in items if i.get("callNumber")]
-    return sorted(
-        with_cn, key=lambda i: _int_or_zero(re.sub(r"[^\d]", "", i["callNumber"]))
-    )
+    return sorted(with_cn, key=lambda i: _fichtner_key(i["callNumber"]))
 
 
 def _kuehn_volume_key(volume: str | None) -> tuple[int, str]:
