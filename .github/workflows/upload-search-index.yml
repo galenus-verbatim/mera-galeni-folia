@@ -1,0 +1,47 @@
+name: Upload cached search index to R2
+
+# Puts an index that a deploy already built back on R2, without rebuilding it.
+# It must be the index the live search page was built with.
+on:
+  workflow_dispatch:
+    inputs:
+      cache_key:
+        description: "Key of the search-index cache (see `gh cache list`)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Never upload while a deploy is running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      # The paths must be the same as in deploy.yml, or the cache won't match.
+      - name: Restore search index
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            src/mera_galeni_folia/static/search-index.sqlite
+            src/mera_galeni_folia/static/search-index.sqlite.gz
+          key: ${{ inputs.cache_key }}
+          fail-on-cache-miss: true
+
+      - name: Check that the live page expects this index
+        run: |
+          version=$(sha256sum src/mera_galeni_folia/static/search-index.sqlite.gz | cut -c1-16)
+          echo "Index version: $version"
+          curl -fsS https://galenus-verbatim.github.io/mera-galeni-folia/recherche/ -o "$RUNNER_TEMP/recherche.html"
+          grep -F "SEARCH_INDEX_VERSION = \"$version\"" "$RUNNER_TEMP/recherche.html"
+
+      - name: Upload search index to R2
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: r2 object put galenus-verbatim-search-index/search-index.sqlite.gz --remote --file=src/mera_galeni_folia/static/search-index.sqlite.gz --content-type=application/x-gzip
