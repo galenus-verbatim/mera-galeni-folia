@@ -28,12 +28,24 @@
     </span>
   {%- endif -%}
 {%- elif tagname == "milestone" -%}
+{#- Only page milestones of an edition listed under "editions" in
+    galenus_images.json are shown: a bar in the text and a label in the
+    right gutter, both of which turn the facsimile to that page. -#}
+{%- set milestone_edition = (milestone_editions or {}).get(text_container.unit) -%}
+{%- if milestone_edition -%}
 <span
+  class="tei-milestone-label cursor-pointer"
+  data-edition="{{ milestone_edition.edition }}"
+  data-n="{{ text_container.n }}"
+  title="{{ milestone_edition.name }} {{ text_container.n }}"
+>{{ milestone_edition.label }} {{ text_container.n }}</span><span
   class="tei-milestone cursor-pointer"
   data-unit="{{ text_container.unit }}"
+  data-edition="{{ milestone_edition.edition }}"
   data-n="{{ text_container.n }}"
-  title="{%- if text_container.unit == "ed1page"%}Bâle{%- elif text_container.unit == "ed2page" %}Chartier{% endif %} {{ text_container.n }}"
+  title="{{ milestone_edition.name }} {{ text_container.n }}"
 >&nbsp;</span>
+{%- endif -%}
 {%- elif tagname == 'pb' -%}
 <span class="float-right tei-pb text-olive-500" data-n="{{ text_container.n }}" id="p{{ text_container.n }}">{{ text_container.n }}</span>
 {%- elif tagname == 'l' -%}

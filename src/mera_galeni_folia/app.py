@@ -18,7 +18,8 @@ from mera_galeni_folia.build import (
     _format_modern_translation,
 )
 from mera_galeni_folia.reading import (
-    get_iiif_config,
+    get_image_configs,
+    get_milestone_editions,
     load_images_config,
 )
 from mera_galeni_folia.zotero import (
@@ -39,6 +40,7 @@ FAQ_MARKDOWN = APP_DIR / "static" / "markdown" / "faq.md"
 UPDATES_MARKDOWN = APP_DIR / "static" / "markdown" / "actualites.md"
 
 IMAGES_DATA = load_images_config()
+MILESTONE_EDITIONS = get_milestone_editions(IMAGES_DATA)
 
 
 def _find_page_ns(
@@ -536,37 +538,14 @@ def setup():
                 else "#"
             )
 
-        kuehn_volume = zotero_item.get("kuehnEditionVolume")
-
-        imgkuhn = None
-        if kuehn_volume is not None:
-            imgkuhn = get_iiif_config(IMAGES_DATA, str(urn), kuehn_volume)
-
-        work_urn = str(urn).rsplit(":", 1)[0]
-        urn_image_map = IMAGES_DATA.get(work_urn, {})
-
-        imgbale = None
-        bale_vol = urn_image_map.get("bale")
-        if bale_vol:
-            imgbale = get_iiif_config(
-                IMAGES_DATA, str(urn), bale_vol, edition="bale", abbr="B"
-            )
-
-        imgchartier = None
-        chartier_vol = urn_image_map.get("chartier")
-        if chartier_vol:
-            imgchartier = get_iiif_config(
-                IMAGES_DATA, str(urn), chartier_vol, edition="chartier", abbr="Ch"
-            )
-
-        image_parts = []
-        if imgkuhn is not None:
-            image_parts.append(f"var imgkuhn = {json.dumps(imgkuhn)};")
-        if imgbale is not None:
-            image_parts.append(f"var imgbale = {json.dumps(imgbale)};")
-        if imgchartier is not None:
-            image_parts.append(f"var imgchartier = {json.dumps(imgchartier)};")
-        image_vars = "\n".join(image_parts) if image_parts else None
+        image_configs = get_image_configs(
+            IMAGES_DATA, str(urn), zotero_item.get("kuehnEditionVolume")
+        )
+        image_vars = (
+            f"var imageConfigs = {json.dumps(image_configs)};"
+            if image_configs
+            else None
+        )
 
         _assign_line_ids(text_containers)
         current_page_n, last_page_n = _find_page_ns(text_containers)
@@ -593,6 +572,7 @@ def setup():
                 current_urn=urn,
                 edition_title=toc.get("document", {}).get("title", ""),
                 image_vars=image_vars,
+                milestone_editions=MILESTONE_EDITIONS,
                 next_urn=next_urn,
                 page_citation=page_citation,
                 previous_urn=previous_urn,

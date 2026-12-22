@@ -33,10 +33,9 @@ document.addEventListener('alpine:init', () => {
     _viewer: null,
 
     init() {
-      const configs = {};
-      if (typeof imgkuhn !== 'undefined' && imgkuhn.count > 0) configs.kuhn = imgkuhn;
-      if (typeof imgbale !== 'undefined') configs.bale = imgbale;
-      if (typeof imgchartier !== 'undefined') configs.chartier = imgchartier;
+      // One entry per edition with facsimiles for this work, in the order
+      // of "editions" in galenus_images.json (see app.py).
+      const configs = typeof imageConfigs !== 'undefined' ? imageConfigs : {};
       this.configs = configs;
 
       const editionNames = Object.keys(configs);
@@ -64,14 +63,11 @@ document.addEventListener('alpine:init', () => {
         span.style.cursor = 'pointer';
         span.addEventListener('click', () => this.navigateToPage('kuhn', span.dataset.n));
       });
-      document.querySelectorAll('.tei-milestone').forEach(span => {
-        const unit = span.dataset.unit;
-        if (unit === 'ed1page' && configs.bale)
-          span.addEventListener('click', () => this.navigateToPage('bale', span.dataset.n));
-        else if (unit === 'ed2page' && configs.chartier)
-          span.addEventListener('click', () => this.navigateToPage('chartier', span.dataset.n));
-        else if (unit === 'kuhn.pb' && configs.kuhn)
-          span.addEventListener('click', () => this.navigateToPage('kuhn', span.dataset.n));
+      // Milestone bars and their gutter labels carry their edition's key.
+      document.querySelectorAll('.tei-milestone[data-edition], .tei-milestone-label[data-edition]').forEach(span => {
+        const edition = span.dataset.edition;
+        if (configs[edition])
+          span.addEventListener('click', () => this.navigateToPage(edition, span.dataset.n));
       });
     },
 

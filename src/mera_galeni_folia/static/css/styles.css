@@ -3369,6 +3369,19 @@ blockquote {
   display: inline-block;
   background-color: var(--color-yellow-700);
 }
+.tei-milestone-label {
+  float: right;
+  clear: right;
+  margin-left: calc(var(--spacing) * 2);
+  font-size: var(--text-xs);
+  line-height: var(--tw-leading, var(--text-xs--line-height));
+  color: var(--color-yellow-700);
+  &:hover {
+    @media (hover: hover) {
+      color: var(--color-yellow-600);
+    }
+  }
+}
 @layer base {
   :where(:root),:root:has(input.theme-controller[value=light]:checked),[data-theme=light] {
     color-scheme: light;

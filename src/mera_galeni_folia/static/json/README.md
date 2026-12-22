@@ -1,10 +1,9 @@
 # galenus_images.json — schema reference
 
-This file maps early-printed edition facsimiles to their IIIF image sequences
-on Medica (Université Paris Cité).  It is loaded by `reading.load_images_config`
-and consumed by `reading.get_iiif_config`, which builds the JS config object
-that `galenus.js` uses to attach clickable page-image links to edition
-page-break spans in the reading view.
+This file describes the printed editions whose page numbers appear in the
+texts, and where to find their facsimiles on Medica (Université Paris Cité).
+It is loaded by `reading.load_images_config`.  Adding an edition needs only
+this file: no Python or JavaScript (see [Adding a new edition](#adding-a-new-edition)).
 
 ---
 
@@ -12,25 +11,63 @@ page-break spans in the reading view.
 
 ```json
 {
+  "editions": { … one entry per edition … },
   "<edition_key>": {
     "<volume>": { … per-volume config … },
     …
   },
+  "urn:cts:greekLit:<work>": { "<edition_key>": "<volume>", … },
   …
 }
 ```
 
-### Edition keys
+### `editions`
 
-| Key | Edition | JS variable | CSS selector on spans |
-|---|---|---|---|
-| `kuhn` | Kühn (1821–1833) | `imgkuhn` | `.pb` |
-| `bale` | Bâle / Froben (1538) | `imgbale` | `.ed1page` |
-| `chartier` | Chartier (1638–1679) | `imgchartier` | `.ed2page` |
+Lists every edition, in the order the facsimile viewer prefers them (the
+first one a work has images for is shown when the page opens).
 
-`galenus.js` already handles `imgbale` and `imgchartier`; `app.py` currently
-only emits `imgkuhn`.  Adding facsimile support for another edition requires
-generating the corresponding JS variable from the appropriate edition key.
+```json
+"editions": {
+  "kuhn":     { "name": "Kühn",     "label": "K.",     "milestone_units": ["kuhn.pb"] },
+  "bale":     { "name": "Bâle",     "label": "Bâle",   "milestone_units": ["ed1page"] },
+  "chartier": { "name": "Chartier", "label": "Chart.", "milestone_units": ["ed2page"] }
+}
+```
+
+- The key (`"kuhn"`, `"bale"`, …) names the edition everywhere else in this
+  file.  Use lower case letters only.
+- `name`: the full name, shown when the mouse is over a page marker.
+- `label`: the abbreviation shown in the right margin before the page
+  number, e.g. `Chart. 5.371`.
+- `milestone_units`: the `unit` values of the XML milestones that mark this
+  edition's pages.  For `<milestone unit="ed2page" n="5.371"/>`, the unit is
+  `ed2page`.
+
+In the text, each such milestone is drawn as a bar, with the label and page
+number in the right margin.  Clicking either one turns the facsimile to that
+page.  Milestones whose unit is not listed here (`section`, `sentence`, …)
+are not shown.
+
+Kühn's own `<pb>` page breaks are always treated as Kühn pages.
+
+### Edition volumes
+
+Under each edition key, one entry per digitised volume (see
+[Per-volume config object](#per-volume-config-object)).
+
+### Works
+
+Each work's URN (without the passage) names the volume of each edition it
+appears in:
+
+```json
+"urn:cts:greekLit:tlg0057.tlg018.1st1K-grc1": {
+  "bale": "1",
+  "chartier": "5"
+}
+```
+
+A work's Kühn volume comes from Zotero unless it is given here.
 
 ### Volume numbers
 
@@ -54,7 +91,7 @@ volumes that have no digitised facsimile.
 ### `pdiff` (integer, required)
 
 The constant offset between an edition page number `p` and the physical image
-index in the IIIF sequence.  `galenus.js` computes:
+index in the IIIF sequence.  the viewer computes:
 
 ```
 pno = pad(p + pdiff, 4)
@@ -95,7 +132,7 @@ the offset between printed page numbers and physical image indices is not
 uniform throughout the volume (e.g. because a fold-out plate or a missing page
 shifts the count mid-volume).
 
-`galenus.js` iterates the keys in insertion order and applies the last
+The viewer iterates the keys in insertion order and applies the last
 `new_pdiff` whose key is ≤ the current page number `p`.  Before the first
 matching key, the base `pdiff` value applies.
 
@@ -110,11 +147,23 @@ instead.
 
 ## Adding a new edition
 
-1. Add a new top-level key (e.g. `"aldus"`) with one object per available
-   volume.
-2. For each volume, determine `pdiff` by finding a page whose printed number
-   you know and counting back to image index 1.  Check a few pages across the
-   volume; if the offset shifts, record the breakpoints in `pholes`.
-3. Add the corresponding `abbr`, CSS selector, and JS variable name to
-   `app.py` so the config is emitted to the template, and register it in
-   `galenus.js` with `wear("<selector>", img<edition>)`.
+Everything happens in this file.  Keep the commas and quotation marks exactly
+as in the existing entries; a missing comma stops the site from building.
+
+1. **Choose a key**, e.g. `"aldine"`, and add it to `editions` with its
+   `name`, its margin `label`, and the milestone `unit` used for its pages in
+   the XML.  If the XML does not mark its pages yet, pick a unit name (e.g.
+   `ed3page`) and use it in the XML as
+   `<milestone unit="ed3page" n="<volume>.<page>"/>`.
+   This step alone shows the page markers in the texts.
+2. **Add the facsimiles**: a top-level entry with the same key and one object
+   per volume, with its `url`, `title` and `pdiff` (copy an existing volume
+   and change the Medica number, e.g. `00039x01`).  To find `pdiff`, take a
+   page whose printed number you know and subtract that number from its image
+   number on Medica.  Check a few pages across the volume; if the difference
+   changes, record where in `pholes`.
+3. **Link each work** to its volume by adding the key to the work's entry,
+   e.g. `"aldine": "2"`.
+
+Volumes and works can be added at any time; markers without facsimiles are
+still shown, but clicking them does nothing.

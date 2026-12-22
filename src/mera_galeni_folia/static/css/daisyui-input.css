@@ -38,3 +38,9 @@ blockquote {
 .tei-milestone {
     @apply inline-block bg-yellow-700 mx-2;
 }
+
+/* An edition's page number in the right gutter, beside its milestone bar.
+   clear: right stacks labels that fall on the same line. */
+.tei-milestone-label {
+    @apply float-right clear-right ml-2 text-xs text-yellow-700 hover:text-yellow-600;
+}

@@ -1,4 +1,21 @@
 {
+    "editions": {
+        "kuhn": {
+            "name": "Kühn",
+            "label": "K.",
+            "milestone_units": ["kuhn.pb"]
+        },
+        "bale": {
+            "name": "Bâle",
+            "label": "Bâle",
+            "milestone_units": ["ed1page"]
+        },
+        "chartier": {
+            "name": "Chartier",
+            "label": "Chart.",
+            "milestone_units": ["ed2page"]
+        }
+    },
     "kuhn": {
         "1": {
             "pdiff": 265,
