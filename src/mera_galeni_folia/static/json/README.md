@@ -85,7 +85,7 @@ viewer.  `%%` is replaced with the same padded image index so the link points
 to the correct page on the host site.
 
 ```
-"title": "<a target=\"_blank\" class=\"external\" href=\"https://numerabilis.u-paris.fr/histmed/medica/page?45674x01&p=%%\">Université Paris Cité, Bibliothèque numérique Medica</a>"
+"title": "<a target=\"_blank\" class=\"external\" href=\"https://numerabilis.u-pariscite.fr/s/numerabilis/ark:/13685/45674x01/%%\">Université Paris Cité, Bibliothèque numérique Medica</a>"
 ```
 
 ### `pholes` (object, optional)

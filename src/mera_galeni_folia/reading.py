@@ -98,7 +98,7 @@ def get_iiif_config(
     record = None
     if bibnum_match:
         bibnum = bibnum_match.group(1)
-        record = f"https://numerabilis.u-paris.fr/medica/bibliotheque-numerique/resultats/index.php?do=page&cote={bibnum}&p=%%"
+        record = f"https://numerabilis.u-pariscite.fr/s/numerabilis/ark:/13685/{bibnum}/%%"
 
     return {
         "pdiff": vol_config.get("pdiff", 0),

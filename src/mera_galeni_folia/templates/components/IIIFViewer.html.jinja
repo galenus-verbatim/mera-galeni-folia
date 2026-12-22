@@ -70,6 +70,8 @@ document.addEventListener('alpine:init', () => {
           span.addEventListener('click', () => this.navigateToPage('bale', span.dataset.n));
         else if (unit === 'ed2page' && configs.chartier)
           span.addEventListener('click', () => this.navigateToPage('chartier', span.dataset.n));
+        else if (unit === 'kuhn.pb' && configs.kuhn)
+          span.addEventListener('click', () => this.navigateToPage('kuhn', span.dataset.n));
       });
     },
 
