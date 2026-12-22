@@ -63,6 +63,16 @@ Run `uv run galenus` to build them.
 There is currently a GitHub action at `./.github/workflows/deploy.yml` which builds
 the static version of the site on every push to `main`.
 
+## Editions and facsimiles
+
+The printed editions whose pages are marked in the texts (Kühn, Bâle,
+Chartier, …), their abbreviations in the margin, and their facsimiles on
+Medica are all set in
+[`src/mera_galeni_folia/static/json/galenus_images.json`](src/mera_galeni_folia/static/json/galenus_images.json).
+To add an edition, follow the step-by-step guide in
+[`src/mera_galeni_folia/static/json/README.md`](src/mera_galeni_folia/static/json/README.md#adding-a-new-edition).
+No Python or JavaScript is needed.
+
 # LICENSE
 
 MIT License
